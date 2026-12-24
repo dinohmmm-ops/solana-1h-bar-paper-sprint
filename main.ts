@@ -126,7 +126,15 @@ await runBars({
         peakClose.delete(symbol);
       }
     }
-    if (orders.length > 0) return orders;
+    if (orders.length > 0) {
+      // A symbol just stopped out must not be bought straight back by a
+      // rotation whose buys were deferred to this bar.
+      if (pendingBuys !== null) {
+        pendingBuys = pendingBuys.filter((symbol) => !stopped.has(symbol));
+        if (pendingBuys.length === 0) pendingBuys = null;
+      }
+      return orders;
+    }
 
     // Buys deferred from last bar's sells.
     if (pendingBuys !== null) {
